@@ -1,0 +1,186 @@
+#include <iostream>
+using namespace std;
+
+// Structure for each patient
+struct Patient {
+    int patientID;
+    Patient* next;
+    Patient* prev;
+};
+
+// Class for Emergency Room Queue
+class ERQueue {
+private:
+    Patient* head;  // Starting point of the list
+
+public:
+    ERQueue() {
+        head = NULL;
+    }
+
+    // 1. Add a new patient at the beginning (Critical patient)
+    void addAtBeginning(int id) {
+        Patient* newPatient = new Patient();
+        newPatient->patientID = id;
+        newPatient->next = head;
+        newPatient->prev = NULL;
+
+        if (head != NULL)
+            head->prev = newPatient;
+
+        head = newPatient;
+        cout << "Critical patient (ID: " << id << ") added at the beginning.\n";
+    }
+
+    // 2. Add a new patient at the end (Normal patient)
+    void addAtEnd(int id) {
+        Patient* newPatient = new Patient();
+        newPatient->patientID = id;
+        newPatient->next = NULL;
+
+        if (head == NULL) {
+            newPatient->prev = NULL;
+            head = newPatient;
+            cout << "Patient (ID: " << id << ") added as the first patient.\n";
+            return;
+        }
+
+        Patient* temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newPatient;
+        newPatient->prev = temp;
+        cout << "Normal patient (ID: " << id << ") added at the end.\n";
+    }
+
+    // 3. Add a new patient at a specific position
+    void addAtPosition(int id, int pos) {
+        if (pos == 1) {
+            addAtBeginning(id);
+            return;
+        }
+
+        Patient* newPatient = new Patient();
+        newPatient->patientID = id;
+
+        Patient* temp = head;
+        int count = 1;
+
+        while (temp != NULL && count < pos - 1) {
+            temp = temp->next;
+            count++;
+        }
+
+        if (temp == NULL) {
+            cout << "Position not found. Patient added at the end.\n";
+            addAtEnd(id);
+            return;
+        }
+
+        newPatient->next = temp->next;
+        newPatient->prev = temp;
+
+        if (temp->next != NULL)
+            temp->next->prev = newPatient;
+
+        temp->next = newPatient;
+
+        cout << "Patient (ID: " << id << ") added at position " << pos << ".\n";
+    }
+
+    // 4. Remove a patient from the beginning (Treated patient leaves)
+    void removeFromBeginning() {
+        if (head == NULL) {
+            cout << "No patients in the ER right now.\n";
+            return;
+        }
+
+        Patient* temp = head;
+        head = head->next;
+
+        if (head != NULL)
+            head->prev = NULL;
+
+        cout << "Patient (ID: " << temp->patientID << ") has been treated and removed.\n";
+        delete temp;
+    }
+
+    // Display all patients in the ER
+    void display() {
+        if (head == NULL) {
+            cout << "No patients currently in the ER.\n";
+            return;
+        }
+
+        cout << "\nCurrent Patients in the ER:\n";
+        Patient* temp = head;
+        while (temp != NULL) {
+            cout << "Patient ID: " << temp->patientID << endl;
+            temp = temp->next;
+        }
+    }
+};
+
+// Main Program
+int main() {
+    ERQueue er;
+    int choice, id, pos;
+
+    cout << "==============================\n";
+    cout << "     EMERGENCY ROOM SYSTEM     \n";
+    cout << "==============================\n";
+
+    do {
+        cout << "\nMenu:\n";
+        cout << "1. Add Critical Patient (Beginning)\n";
+        cout << "2. Add Normal Patient (End)\n";
+        cout << "3. Add Patient at Specific Position\n";
+        cout << "4. Remove Treated Patient (Beginning)\n";
+        cout << "5. Display All Patients\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter Patient ID: ";
+                cin >> id;
+                er.addAtBeginning(id);
+                break;
+
+            case 2:
+                cout << "Enter Patient ID: ";
+                cin >> id;
+                er.addAtEnd(id);
+                break;
+
+            case 3:
+                cout << "Enter Patient ID: ";
+                cin >> id;
+                cout << "Enter Position: ";
+                cin >> pos;
+                er.addAtPosition(id, pos);
+                break;
+
+            case 4:
+                er.removeFromBeginning();
+                break;
+
+            case 5:
+                er.display();
+                break;
+
+            case 0:
+                cout << "Exiting the system. Thank you!\n";
+                break;
+
+            default:
+                cout << "Invalid choice. Please try again.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
+
